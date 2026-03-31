@@ -22,20 +22,28 @@ export async function reviewDiff(
   ctx: ReviewContext,
   options: ReviewOptions = {},
 ): Promise<ReviewIssue[]> {
-  const ruleIssues = runRuleEngine(ctx);
+  const engineMode = options.engineMode ?? "hybrid";
   const llmMode = options.llmMode ?? "auto";
+  const strictLlm = llmMode === "on" || engineMode === "llm-only";
   const hasApiKey = Boolean(process.env.OPENAI_API_KEY);
-  const shouldRunLlm = llmMode === "on" || (llmMode === "auto" && hasApiKey);
+
+  if (strictLlm && !hasApiKey) {
+    throw new Error("LLM 模式已强制开启，但未检测到 OPENAI_API_KEY。");
+  }
+  if (engineMode === "llm-only" && llmMode === "off") {
+    throw new Error("engine=llm-only 时不能设置 --llm off。");
+  }
+
+  const ruleIssues = engineMode === "llm-only" ? [] : runRuleEngine(ctx);
+  const shouldRunLlm =
+    engineMode !== "rule-only" && (llmMode === "on" || (llmMode === "auto" && hasApiKey));
 
   const llmIssues = shouldRunLlm
     ? await runLlmEngine(ctx, {
         model: options.llmModel,
+        strict: strictLlm,
       })
     : [];
-
-  if (llmMode === "on" && !hasApiKey) {
-    throw new Error("LLM 模式已强制开启，但未检测到 OPENAI_API_KEY。");
-  }
 
   return dedupeIssues([...ruleIssues, ...llmIssues]);
 }

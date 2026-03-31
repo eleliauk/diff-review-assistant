@@ -11,7 +11,7 @@
 
 - 支持解析 unified diff（按 file + hunk 分析）
 - 规则引擎提供确定性告警（performance/security/quality）
-- 支持 LLM 自动增强分析（与规则结果合并去重）
+- 支持多引擎模式：`hybrid` / `llm-only` / `rule-only`
 - 输出按严重级别分组：`CRITICAL / HIGH / MEDIUM / LOW`
 - 内置性能优化 Skill：`.cursor/skills/perf-review`
 
@@ -75,6 +75,7 @@ npm run review -- -i samples/perf-security-quality.diff -o samples/review-report
 - `-i, --input <path>`：diff 文件路径（必填）
 - `-o, --output <path>`：Markdown 报告输出路径（默认 `review-report.md`）
 - `--llm <mode>`：LLM 模式（`auto | on | off`，默认 `auto`）
+- `--engine <mode>`：引擎模式（`hybrid | llm-only | rule-only`，默认 `hybrid`）
 - `--model <name>`：覆盖默认模型名
 
 ## LLM 配置
@@ -101,6 +102,10 @@ OPENAI_API_KEY="your_api_key" OPENAI_MODEL="openai/gpt-5.4" npm run review -- -i
 - `--llm auto`：有 `OPENAI_API_KEY` 时启用 LLM，否则只跑规则引擎
 - `--llm on`：强制启用 LLM；若没有 `OPENAI_API_KEY` 会报错退出
 - `--llm off`：禁用 LLM，仅规则检测
+- `--engine llm-only`：只输出 LLM 结果，不合并规则结果
+- `--engine rule-only`：只输出规则结果，不调用 LLM
+- `--engine hybrid`：规则 + LLM 合并（默认）
+- 当 `--llm on` 或 `--engine llm-only` 时，LLM 请求失败会直接报错，不再回退规则结果
 
 ## 输出报告说明
 

@@ -43,4 +43,5 @@ export interface ReviewContext {
 export interface ReviewOptions {
   llmMode?: "auto" | "on" | "off";
   llmModel?: string;
+  engineMode?: "hybrid" | "llm-only" | "rule-only";
 }

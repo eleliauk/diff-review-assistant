@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import "dotenv/config";
 import { Command } from "commander";
 import { readFile, writeFile } from "node:fs/promises";
 import { parseUnifiedDiff } from "./core/diffParser.js";
@@ -14,16 +15,21 @@ program
   .requiredOption("-i, --input <path>", "diff file path")
   .option("-o, --output <path>", "markdown output path", "review-report.md")
   .option("--llm <mode>", "LLM mode: auto | on | off", "auto")
+  .option("--engine <mode>", "Engine mode: hybrid | llm-only | rule-only", "hybrid")
   .option("--model <name>", "LLM model override")
   .action(
     async (options: {
       input: string;
       output: string;
       llm: "auto" | "on" | "off";
+      engine: "hybrid" | "llm-only" | "rule-only";
       model?: string;
     }) => {
       if (!["auto", "on", "off"].includes(options.llm)) {
         throw new Error("--llm 仅支持 auto | on | off");
+      }
+      if (!["hybrid", "llm-only", "rule-only"].includes(options.engine)) {
+        throw new Error("--engine 仅支持 hybrid | llm-only | rule-only");
       }
 
     const diffText = await readFile(options.input, "utf8");
@@ -36,6 +42,7 @@ program
         { files },
         {
           llmMode: options.llm,
+          engineMode: options.engine,
           llmModel: options.model,
         },
       );
