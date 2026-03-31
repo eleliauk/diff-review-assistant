@@ -1,0 +1,23 @@
+diff --git a/src/service.ts b/src/service.ts
+index 1234567..7654321 100644
+--- a/src/service.ts
++++ b/src/service.ts
+@@ -10,6 +10,12 @@ export async function process(items) {
+   for (const item of items) {
++    await fetchItem(item.id);
++    console.log(JSON.stringify(item));
++    // TODO improve this
++    const html = `<div>${item.name}</div>`;
++    el.innerHTML = html;
++    const r = new RegExp(item.key);
+   }
+ }
+diff --git a/src/query.ts b/src/query.ts
+index 9999999..8888888 100644
+--- a/src/query.ts
++++ b/src/query.ts
+@@ -1,3 +1,5 @@
+ export function getUser(id) {
++  const sql = `SELECT * FROM users WHERE id = ${id}`;
++  return db.query(sql);
+ }
